@@ -1,0 +1,109 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  company      Company?
+  projects     Project[]
+  rates        Rate[]
+  clients      Client[]
+  createdAt    DateTime      @default(now())
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  name      String   @default("My Construction Company")
+  logoUrl   String   @default("")
+  address   String   @default("")
+  phone     String   @default("")
+  email     String   @default("")
+  website   String   @default("")
+  gstin     String   @default("")
+  taxRate   Float    @default(18)
+  profit    Float    @default(10)
+  overhead  Float    @default(5)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Client {
+  id        String    @id @default(cuid())
+  userId    String
+  name      String
+  phone     String    @default("")
+  email     String    @default("")
+  address   String    @default("")
+  notes     String    @default("")
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projects  Project[]
+  @@index([userId])
+}
+
+model Project {
+  id        String     @id @default(cuid())
+  userId    String?
+  clientId  String?
+  name      String
+  client    String
+  location  String     @default("")
+  area      Float      @default(0)
+  type      String
+  status    String
+  overhead  Float      @default(5)
+  profit    Float      @default(10)
+  discount  Float      @default(0)
+  tax       Float      @default(18)
+  createdAt DateTime   @default(now())
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  clientRef Client?    @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  boq       BOQItem[]
+  snapshots EstimateSnapshot[]
+  @@index([userId])
+  @@index([clientId])
+}
+
+model BOQItem {
+  id          String  @id @default(cuid())
+  projectId   String
+  category    String
+  description String
+  unit        String
+  quantity    Float
+  rate        Float
+  sortOrder   Int     @default(0)
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId])
+}
+
+model Rate {
+  id       String @id @default(cuid())
+  userId   String?
+  name     String
+  category String
+  unit     String
+  rate     Float
+  user     User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@index([userId])
+}
+
+// A saved version of a project's estimate (BOQ + commercial percentages) as JSON.
+model EstimateSnapshot {
+  id        String   @id @default(cuid())
+  projectId String
+  label     String
+  data      String
+  total     Float    @default(0)
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId])
+}

@@ -1,0 +1,23 @@
+export const projectPayload = (project: any) => ({
+  id: project.id,
+  name: project.name,
+  client: project.client,
+  clientId: project.clientId || '',
+  location: project.location,
+  area: project.area,
+  type: project.type,
+  status: project.status,
+  overhead: project.overhead,
+  profit: project.profit,
+  discount: project.discount,
+  tax: project.tax,
+  createdAt: project.createdAt.toISOString().slice(0, 10),
+  boq: project.boq.map((item: any) => ({
+    id: item.id,
+    category: item.category,
+    description: item.description,
+    unit: item.unit,
+    quantity: item.quantity,
+    rate: item.rate,
+  })),
+});
